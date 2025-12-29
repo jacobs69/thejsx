@@ -1,7 +1,7 @@
 import { AntDesign, Feather, FontAwesome } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import React, { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Dimensions,
   Image,
@@ -18,7 +18,7 @@ const { width, height } = Dimensions.get("window");
 export default function BoardingSlideshow() {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef(null);
 
   const slides = [
     {
@@ -38,8 +38,23 @@ export default function BoardingSlideshow() {
     },
   ];
 
-  // Auto-scroll removed for direct user interaction
-  const handleScroll = (event: any) => {
+  // Auto-scroll logic
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => {
+        const nextIndex = (prevIndex + 1) % slides.length;
+        scrollViewRef.current?.scrollTo({
+          x: nextIndex * width,
+          animated: true,
+        });
+        return nextIndex;
+      });
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleScroll = (event) => {
     const scrollPosition = event.nativeEvent.contentOffset.x;
     const index = Math.round(scrollPosition / width);
     if (index !== currentIndex) {
@@ -72,7 +87,7 @@ export default function BoardingSlideshow() {
             />
             {/* GRADIENT OVERLAY FOR TEXT READABILITY */}
             <LinearGradient
-              colors={['transparent', '#181A20']}
+              colors={['transparent', '#14141C']}
               style={styles.imageGradient}
               locations={[0.4, 1]}
             />
@@ -109,7 +124,7 @@ export default function BoardingSlideshow() {
           <TouchableOpacity
             style={styles.primaryButton}
             activeOpacity={0.8}
-            onPress={() => router.push("/login")} // Adjust route as needed
+            onPress={() => router.push("/login")}
           >
             <Feather name="mail" size={20} color="#000" style={{marginRight: 10}}/>
             <Text style={styles.primaryButtonText}>Continue with Email</Text>
@@ -118,7 +133,7 @@ export default function BoardingSlideshow() {
           {/* SOCIAL BUTTONS */}
           <View style={styles.socialRow}>
             <TouchableOpacity style={styles.socialButton}>
-              <AntDesign name="google" size={24} color="#FF968E" /> 
+              <AntDesign name="google" size={24} color="#FF968E" />
             </TouchableOpacity>
             <TouchableOpacity style={styles.socialButton}>
               <FontAwesome name="apple" size={26} color="#fff" />
@@ -138,14 +153,14 @@ export default function BoardingSlideshow() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#181A20", // Dark background matching the screenshot
+    backgroundColor: "#14141C", // Dark background matching the screenshot
   },
   carousel: {
     flex: 1,
   },
   backgroundImage: {
     width: width,
-    height: height * 0.65, // Image takes up top ~65%
+    height: height * 0.65,
     resizeMode: "cover",
   },
   imageGradient: {
@@ -162,7 +177,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     justifyContent: 'flex-end',
-    zIndex: 2, // Ensures content sits on top of the diagonal overlay
+    zIndex: 2,
     paddingHorizontal: 30,
     paddingBottom: 40,
   },
@@ -222,7 +237,7 @@ const styles = StyleSheet.create({
     borderRadius: 35,        // pill shape
     borderWidth: 1,
     borderColor: "#3A3B48",
-    backgroundColor: "transparent", // same as screenshot
+    backgroundColor: "transparent",
     justifyContent: "center",
     alignItems: "center",
   },
